@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Gestión</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --primary-light: #818cf8;
+        --secondary: #64748b;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --bg-main: #f8fafc;
+        --bg-card: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --sidebar-width: 260px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* --- SIDEBAR --- */
+      .sidebar {
+        width: var(--sidebar-width);
+        background: var(--bg-card);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        position: fixed;
+        height: 100%;
+        z-index: 100;
+        transition: transform 0.3s ease;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 40px;
+      }
+      .logo-icon {
+        background: var(--primary);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .logo span {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .nav-menu {
+        list-style: none;
+      }
+      .nav-item {
+        margin-bottom: 8px;
+      }
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: var(--text-muted);
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+      .nav-link:hover {
+        background: #f1f5f9;
+        color: var(--text-main);
+      }
+      .nav-link.active {
+        background: #eef2ff;
+        color: var(--primary);
+      }
+      .nav-link.active i {
+        stroke: var(--primary);
+      }
+
+      /* --- MAIN CONTENT --- */
+      .main-content {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        padding: 32px;
+        overflow-y: auto;
+        height: 100%;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      .header-title h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .header-title p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 12px;
+      }
+
+      /* --- CARDS & LAYOUT --- */
+      .grid-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      .stat-card {
+        background: var(--bg-card);
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border: 1px solid var(--border);
+      }
+      .stat-info h3 {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .stat-info p {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bg-blue {
+        background: #eef2ff;
+        color: var(--primary);
+      }
+      .bg-green {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+      .bg-orange {
+        background: #fffbeb;
+        color: var(--warning);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+      }
+      @media (max-width: 1024px) {
+        .content-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .card-body {
+        padding: 24px;
+      }
+
+      /* --- FORM ELEMENTS --- */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 0.5fr 0.5fr 0.5fr auto;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 0;
+      }
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .input-group label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        background: white;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+
+      /* --- BUTTONS --- */
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #4338ca;
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        background: white;
+        color: var(--text-main);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: #f8fafc;
+      }
+      .btn-success {
+        background: var(--success);
+        color: white;
+      }
+      .btn-danger {
+        background: white;
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+      .btn-danger:hover {
+        background: #fef2f2;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+
+      /* --- TABLE --- */
+      .table-container {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+      }
+      th {
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 16px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+        color: var(--text-main);
+      }
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge-warning {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .badge-success {
+        background: #d1fae5;
+        color: #059669;
+      }
+
+      /* --- MODAL --- */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .modal {
+        background: white;
+        padding: 32px;
+        border-radius: 16px;
+        width: 400px;
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+      .modal-overlay.active .modal {
+        transform: scale(1);
+      }
+      .modal h3 {
+        margin-bottom: 12px;
+      }
+      .modal p {
+        color: var(--text-muted);
+        margin-bottom: 24px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      /* --- TOAST --- */
+      #toast-container {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .toast {
+        background: var(--text-main);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        animation: slideIn 0.3s ease-out;
+      }
+      .toast.success {
+        background: var(--success);
+      }
+      .toast.error {
+        background: var(--danger);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* Responsive Sidebar */
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.active {
+          transform: translateX(0);
+        }
+        .main-content {
+          margin-left: 0;
+        }
+        .menu-toggle {
+          display: block !important;
+        }
+      }
+      .menu-toggle {
+        display: none;
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        cursor: pointer;
+        background: white;
+        border: 1px solid var(--border);
+        padding: 8px;
+        border-radius: 8px;
+        z-index: 101;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-icon"><i data-lucide="box"></i></div>
+        <div>
+          <h1>Inventario</h1>
+        </div>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#" class="nav-link active">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i data-lucide="shirt"></i>
+            Inventario
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i data-lucide="receipt"></i>
+            Ventas
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i data-lucide="settings"></i>
+            Configuración
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <button class="menu-toggle" onclick="toggleSidebar()">
+        <i data-lucide="menu"></i>
+      </button>
+
+      <header>
+        <div class="header-title">
+          <h2>Resumen General</h2>
+          <p>Bienvenido, gestiona tu inventario de forma inteligente.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="exportarCSV()">
+            <i data-lucide="download"></i> Exportar
+          </button>
+        </div>
+      </header>
+
+      <!-- Stats -->
+      <div class="grid-stats">
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Ingresos Totales</h3>
+            <p id="total-ventas">$0.00</p>
+          </div>
+          <div class="stat-icon bg-green">
+            <i data-lucide="dollar-sign"></i>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Productos en Stock</h3>
+            <p id="total-prendas">0</p>
+          </div>
+          <div class="stat-icon bg-blue">
+            <i data-lucide="package"></i>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Valor del Inventario</h3>
+            <p id="valor-inventario">$0.00</p>
+          </div>
+          <div class="stat-icon bg-orange">
+            <i data-lucide="trending-up"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-grid">
+        <!-- Inventario -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Gestión de Inventario</h3>
+            <input
+              type="text"
+              id="buscador"
+              placeholder="Buscar producto..."
+              style="width: 200px; padding: 8px 12px"
+              onkeyup="actualizarApp()"
+            />
+          </div>
+          <div class="card-body">
+            <!-- Form Add -->
+            <div
+              style="
+                background: #f8fafc;
+                padding: 16px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+              "
+            >
+              <div class="form-row">
+                <div class="input-group">
+                  <label>Producto</label>
+                  <input
+                    type="text"
+                    id="nombre"
+                    placeholder="Ej: Camiseta Pro"
+                  />
+                </div>
+                <div class="input-group">
+                  <label>Talla</label>
+                  <select id="talla">
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label>Precio $</label>
+                  <input type="number" id="precio" placeholder="0.00" />
+                </div>
+                <div class="input-group">
+                  <label>Cant.</label>
+                  <input type="number" id="cantidad" placeholder="0" />
+                </div>
+                <button class="btn btn-primary" onclick="agregarProducto()">
+                  <i data-lucide="plus" style="width: 16px"></i> Añadir
+                </button>
+              </div>
+            </div>
+            <!-- Table -->
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Talla</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-productos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Historial de Ventas</h3>
+            <button
+              class="btn btn-sm btn-secondary"
+              onclick="limpiarHistorial()"
+            >
+              Limpiar
+            </button>
+          </div>
+          <div class="card-body" style="padding: 0">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Producto</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-historial"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-vender">
+      <div class="modal">
+        <div
+          style="
+            width: 50px;
+            height: 50px;
+            background: #eef2ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+          "
+        >
+          <i data-lucide="shopping-cart" style="color: var(--primary)"></i>
+        </div>
+        <h3>Registrar Venta</h3>
+        <p id="modal-product-name">Producto seleccionado</p>
+        <div class="input-group" style="margin-bottom: 20px">
+          <label>Cantidad a vender</label>
+          <input type="number" id="cant-vender" value="1" min="1" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="cerrarModal()">
+            Cancelar
+          </button>
+          <button class="btn btn-success" onclick="confirmarVenta()">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toast-container"></div>
+
+    <script>
+      // Inicialización de datos
+      let inventario = JSON.parse(localStorage.getItem("inv_final")) || [];
+      let historialVentas =
+        JSON.parse(localStorage.getItem("hist_final")) || [];
+      let ventasTotales =
+        parseFloat(localStorage.getItem("v_total_final")) || 0;
+
+      let productoActualId = null; // Para el modal
+
+      // Iniciar Iconos
+      lucide.createIcons();
+
+      // Funciones de Utilidad
+      const showToast = (message, type = "success") => {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerText = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      };
+
+      const toggleSidebar = () => {
+        document.getElementById("sidebar").classList.toggle("active");
+      };
+
+      // Lógica Principal
+      function agregarProducto() {
+        const nombre = document.getElementById("nombre").value;
+        const talla = document.getElementById("talla").value;
+        const precio = parseFloat(document.getElementById("precio").value);
+        const cantidad = parseInt(document.getElementById("cantidad").value);
+
+        if (!nombre || isNaN(precio) || isNaN(cantidad))
+          return showToast("Por favor completa todos los campos", "error");
+
+        inventario.push({ id: Date.now(), nombre, talla, precio, cantidad });
+        actualizarApp();
+        document.getElementById("nombre").value = "";
+        document.getElementById("precio").value = "";
+        document.getElementById("cantidad").value = "";
+        showToast("Producto añadido exitosamente");
+      }
+
+      function abrirModalVenta(id) {
+        productoActualId = id;
+        const item = inventario.find((p) => p.id === id);
+        document.getElementById(
+          "modal-product-name"
+        ).innerText = `${item.nombre} (Stock: ${item.cantidad})`;
+        document.getElementById("cant-vender").value = 1;
+        document.getElementById("cant-vender").max = item.cantidad;
+        document.getElementById("modal-vender").classList.add("active");
+      }
+
+      function cerrarModal() {
+        document.getElementById("modal-vender").classList.remove("active");
+      }
+
+      function confirmarVenta() {
+        const cantidadVender = parseInt(
+          document.getElementById("cant-vender").value
+        );
+        const item = inventario.find((p) => p.id === productoActualId);
+
+        if (item && item.cantidad >= cantidadVender && cantidadVender > 0) {
+          item.cantidad -= cantidadVender;
+          const montoTotal = item.precio * cantidadVender;
+          ventasTotales += montoTotal;
+
+          historialVentas.unshift({
+            fecha: new Date().toLocaleTimeString(),
+            nombre: `${item.nombre} (x${cantidadVender})`,
+            talla: item.talla,
+            monto: montoTotal,
+          });
+
+          if (item.cantidad === 0) {
+            showToast(`¡Producto ${item.nombre} agotado!`, "error");
+          } else {
+            showToast(`Venta realizada: $${montoTotal.toFixed(2)}`);
+          }
+
+          actualizarApp();
+          cerrarModal();
+        } else {
+          showToast("Stock insuficiente o cantidad inválida", "error");
+        }
+      }
+
+      function eliminarProducto(id) {
+        // Usando confirm nativo simplificado para este ejemplo,
+        // idealmente sería otro modal custom.
+        if (confirm("¿Seguro que quieres eliminar este producto?")) {
+          inventario = inventario.filter((p) => p.id !== id);
+          actualizarApp();
+          showToast("Producto eliminado");
+        }
+      }
+
+      function limpiarHistorial() {
+        if (confirm("¿Borrar todo el historial de ventas?")) {
+          historialVentas = [];
+          actualizarApp();
+          showToast("Historial borrado");
+        }
+      }
+
+      function actualizarApp() {
+        const busqueda = document
+          .getElementById("buscador")
+          .value.toLowerCase();
+
+        // Guardar en LocalStorage
+        localStorage.setItem("inv_final", JSON.stringify(inventario));
+        localStorage.setItem("hist_final", JSON.stringify(historialVentas));
+        localStorage.setItem("v_total_final", ventasTotales.toString());
+
+        // Renderizar Inventario
+        const tablaInv = document.getElementById("lista-productos");
+        tablaInv.innerHTML = "";
+        let countPrendas = 0;
+        let valorTotal = 0;
+
+        const filtrados = inventario.filter((p) =>
+          p.nombre.toLowerCase().includes(busqueda)
+        );
+
+        if (filtrados.length === 0) {
+          tablaInv.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 40px;">No hay productos o coincidencias.</td></tr>`;
+        } else {
+          filtrados.forEach((p) => {
+            countPrendas += p.cantidad;
+            valorTotal += p.precio * p.cantidad;
+
+            const stockClass =
+              p.cantidad < 3 ? "badge-warning" : "badge-success";
+
+            tablaInv.innerHTML += `
+                        <tr>
+                            <td><strong>${p.nombre}</strong></td>
+                            <td>${p.talla}</td>
+                            <td>$${p.precio.toFixed(2)}</td>
+                            <td><span class="badge ${stockClass}">${
+              p.cantidad
+            } uds</span></td>
+                            <td>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="btn btn-sm btn-success" onclick="abrirModalVenta(${
+                                      p.id
+                                    })">
+                                        <i data-lucide="check" style="width:14px"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="eliminarProducto(${
+                                      p.id
+                                    })">
+                                        <i data-lucide="trash-2" style="width:14px"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+          });
+        }
+
+        // Renderizar Historial
+        const tablaHist = document.getElementById("lista-historial");
+        tablaHist.innerHTML = "";
+        if (historialVentas.length === 0) {
+          tablaHist.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding: 20px;">Sin ventas aún.</td></tr>`;
+        } else {
+          historialVentas.slice(0, 10).forEach((v) => {
+            tablaHist.innerHTML += `
+                        <tr>
+                            <td style="font-size: 0.8rem; color: var(--text-muted)">${
+                              v.fecha
+                            }</td>
+                            <td>${v.nombre}</td>
+                            <td><strong>$${v.monto.toFixed(2)}</strong></td>
+                        </tr>`;
+          });
+        }
+
+        // Actualizar Stats
+        document.getElementById(
+          "total-ventas"
+        ).innerText = `$${ventasTotales.toFixed(2)}`;
+        document.getElementById("total-prendas").innerText = countPrendas;
+        document.getElementById(
+          "valor-inventario"
+        ).innerText = `$${valorTotal.toFixed(2)}`;
+
+        // Refrescar iconos de Lucide en elementos dinámicos
+        lucide.createIcons();
+      }
+
+      function exportarCSV() {
+        if (inventario.length === 0)
+          return showToast("No hay datos para exportar", "error");
+
+        let csv = "Producto,Talla,Precio,Stock\n";
+        inventario.forEach((p) => {
+          csv += `${p.nombre},${p.talla},${p.precio},${p.cantidad}\n`;
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "Reporte_MundoDigital.csv";
+        link.click();
+        showToast("Reporte descargado");
+      }
+
+      // Iniciar App
+      actualizarApp();
+    </script>
+  </body>
+</html>
